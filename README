@@ -1,0 +1,17 @@
+# 1. Create the environment
+conda create -n amr_env python=3.9 -y
+conda activate amr_env
+
+# 2. Install core bioinformatics and data science libraries
+conda install -c conda-forge biopython pandas numpy networkx scipy -y
+
+# 3. Install PyBioMed (requires pip)
+pip install PyBioMed
+
+# 4. External Dependency: STRIDE
+# Ensure the STRIDE binary is compiled and accessible.
+# If you don't have it, download from: webclu.bio.wzw.tum.de/stride/
+
+Query protein sequence(s) file (in fasta format) and corresponding protein structure(s) file (in pdb format) are rquired for performing predictions.
+
+For any query, please reach out to us at rkaushik@nibn.go.jp
