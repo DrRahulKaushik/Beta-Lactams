@@ -1,17 +1,102 @@
-# 1. Create the environment
+This README provides a comprehensive guide for setting up and using the Integrated AMR Protein Feature Extraction Pipeline for Identifying Class A Beta-Lactamases (TEM, SHV, CTX-M)
+This tool combines sequence, structure, graph topology, and pocket-based descriptors into a unified feature vector.
+
+# Integrated AMR Feature Extraction Pipeline
+Overview
+
+This pipeline automates the extraction of complex bioinformatic features from protein data. 
+It processes a single amino acid sequence (`.fasta`) and its corresponding 3D structure (`.pdb`) to generate two distinct outputs:
+
+1. Full Feature Matrix: A comprehensive CSV containing sequence frequencies, physico-chemical properties, CTD descriptors, autocorrelations, structural metrics, and graph topology.
+2. Selected 30 Matrix: A refined CSV containing 30 high-importance features specifically identified for downstream machine learning models.
+
+# Prerequisites & Environment Setup
+The pipeline requires Python 3.9+ and several bioinformatics-specific libraries.
+
+## 1. Create Conda Environment
+```bash
 conda create -n amr_env python=3.9 -y
 conda activate amr_env
+```
+## 2. Install Python Dependencies
+```bash
 
-# 2. Install core bioinformatics and data science libraries
+# Core data science and Bio-libraries
 conda install -c conda-forge biopython pandas numpy networkx scipy -y
 
-# 3. Install PyBioMed (requires pip)
+# Specialized protein descriptor library
 pip install PyBioMed
+```
 
-# 4. External Dependency: STRIDE
-# Ensure the STRIDE binary is compiled and accessible.
-# If you don't have it, download from: webclu.bio.wzw.tum.de/stride/
+## 3. External Tool: STRIDE and AlphaFold3 (Optional when 3D-Structure of the query sequence is not avaialable)
 
-Query protein sequence(s) file (in fasta format) and corresponding protein structure(s) file (in pdb format) are rquired for performing predictions.
+The script relies on the STRIDE (Structural Identification) binary for secondary structure and SASA calculations.
+
+* Download: [STRIDE Official Page](https://www.google.com/search?q=http://webclu.bio.wzw.tum.de/stride/)
+* Setup: Compile the binary and update the `STRIDE_EXE` path in the script to point to your `stride` executable.
+
+
+## Input Requirements
+
+To run the pipeline successfully, ensure you have:
+
+1. Protein FASTA (`.fasta`): A file containing a single/multiple protein sequence(s).
+2. Protein PDB (`.pdb`): The 3D structure (e.g., from AlphaFold3 or PDB).
+3. Ambler Pocket Data (Optional/Pocket Analysis): The script expects an `_ambler_out/` directory in the same path as your PDB file if pocket hydrophobicity features are required.
+
+## Usage
+Run the integrated script by passing the paths to your FASTA and PDB files as arguments:
+```bash
+python amr_integrated_pipeline.py path/to/protein.fasta path/to/protein.pdb
+```
+
+### Output Files
+The script will generate two files in your current working directory:
+
+`[Filename]_full.csv`: The complete descriptor set.
+`[Filename]_Selected30.csv`: The filtered 30-feature vector.
+
+## Feature Categories
+
+The pipeline extracts features across four domains:
+
+## 1. Sequence-Based
+
+* Frequencies: Amino Acid (AAC), Di-peptide (DPC), and Tri-peptide (TPC).
+* Physico-chemical: Molecular Weight, Isoelectric Point, and Instability Index.
+* Advanced Descriptors: Composition, Transition, and Distribution (CTD) and Autocorrelation (Moran/Geary).
+
+## 2. Structural
+
+* Secondary Structure: Percentage of Coil, Helix, and Sheet content (via STRIDE).
+* Compactness: Radius of Gyration ($R_g$).
+
+## 3. Graph Topology
+
+* Network Metrics: The protein is modeled as a $C\alpha$ contact map (8Å cutoff).
+* Features: Average Path Length, Mean Betweenness Centrality, and Clustering Coefficient.
+
+## 4. Pocket Descriptors
+
+* Active Site Analysis: Hydrophobicity scores and volumes extracted from pocket-finding algorithms (e.g., fpocket/ambler).
+
+## 📋 Selected 30 Features List
+
+The `Selected30.csv` includes specific critical features such as:
+
+* Amino Acids: R, N, T
+* Autocorrelations: GearyAuto_Steric20, MoranAuto_ResidueASA30, MoranAuto_Mutability10, etc.
+* Network: Avg_Path_Length
+* Structure: Coil_Pct, II (Instability Index)
+* Pocket: AS_Hydrophobicity
+* CTD: _SolventAccessibilityD3025, _PolarityD1075, etc.
+
+
+## Troubleshooting
+
+* STRIDE Error: If the script fails during structural analysis, verify that the `STRIDE_EXE` path in the script is absolute and the binary has execution permissions (`chmod +x stride`).
+* Graph Disconnection: If the protein structure is fragmented, the script automatically calculates topological metrics based on the largest connected component.
+
+
 
 For any query, please reach out to us at rkaushik@nibn.go.jp
